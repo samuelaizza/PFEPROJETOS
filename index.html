@@ -1,0 +1,921 @@
+```html
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Calculadora</title>
+
+    <style>
+
+        /* ==============================
+           CONFIGURAÇÕES GERAIS
+        ============================== */
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+            font-family: Arial, Helvetica, sans-serif;
+
+            background:
+                radial-gradient(circle at top left, #4f46e5, transparent 35%),
+                radial-gradient(circle at bottom right, #06b6d4, transparent 35%),
+                #09090f;
+
+            overflow: hidden;
+        }
+
+
+        /* ==============================
+           EFEITOS DO FUNDO
+        ============================== */
+
+        body::before {
+            content: "";
+
+            position: fixed;
+
+            width: 350px;
+            height: 350px;
+
+            background: #7c3aed;
+
+            border-radius: 50%;
+
+            filter: blur(120px);
+
+            opacity: 0.35;
+
+            top: -100px;
+            left: -100px;
+        }
+
+        body::after {
+            content: "";
+
+            position: fixed;
+
+            width: 350px;
+            height: 350px;
+
+            background: #06b6d4;
+
+            border-radius: 50%;
+
+            filter: blur(120px);
+
+            opacity: 0.25;
+
+            bottom: -100px;
+            right: -100px;
+        }
+
+
+        /* ==============================
+           CALCULADORA
+        ============================== */
+
+        .calculadora {
+
+            position: relative;
+
+            width: 380px;
+
+            padding: 25px;
+
+            border-radius: 28px;
+
+            background: rgba(255, 255, 255, 0.08);
+
+            border: 1px solid rgba(255, 255, 255, 0.15);
+
+            backdrop-filter: blur(20px);
+
+            -webkit-backdrop-filter: blur(20px);
+
+            box-shadow:
+                0 25px 60px rgba(0, 0, 0, 0.5),
+                inset 0 1px 1px rgba(255, 255, 255, 0.1);
+
+            z-index: 1;
+
+            animation: aparecer 0.6s ease;
+        }
+
+
+        @keyframes aparecer {
+
+            from {
+                opacity: 0;
+                transform: translateY(30px) scale(0.95);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+
+        }
+
+
+        /* ==============================
+           TÍTULO
+        ============================== */
+
+        .titulo {
+
+            text-align: center;
+
+            color: white;
+
+            font-size: 25px;
+
+            font-weight: bold;
+
+            margin-bottom: 20px;
+
+            letter-spacing: 1px;
+        }
+
+
+        .subtitulo {
+
+            text-align: center;
+
+            color: rgba(255, 255, 255, 0.55);
+
+            font-size: 13px;
+
+            margin-top: -15px;
+
+            margin-bottom: 20px;
+        }
+
+
+        /* ==============================
+           CAMPOS
+        ============================== */
+
+        .campo {
+
+            width: 100%;
+
+            padding: 15px;
+
+            margin-bottom: 12px;
+
+            border-radius: 14px;
+
+            border: 1px solid rgba(255, 255, 255, 0.1);
+
+            outline: none;
+
+            background: rgba(0, 0, 0, 0.25);
+
+            color: white;
+
+            font-size: 18px;
+
+            transition: 0.25s;
+        }
+
+
+        .campo::placeholder {
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+
+        .campo:focus {
+
+            border-color: #6366f1;
+
+            box-shadow:
+                0 0 0 3px rgba(99, 102, 241, 0.15);
+
+        }
+
+
+        /* Remove setinhas dos inputs */
+
+        .campo::-webkit-inner-spin-button,
+        .campo::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+
+        /* ==============================
+           BOTÕES
+        ============================== */
+
+        .botoes {
+
+            display: grid;
+
+            grid-template-columns: repeat(3, 1fr);
+
+            gap: 12px;
+
+            margin-top: 8px;
+        }
+
+
+        button {
+
+            height: 65px;
+
+            border: none;
+
+            border-radius: 16px;
+
+            color: white;
+
+            font-size: 22px;
+
+            font-weight: bold;
+
+            cursor: pointer;
+
+            background: rgba(255, 255, 255, 0.08);
+
+            border: 1px solid rgba(255, 255, 255, 0.08);
+
+            box-shadow:
+                0 5px 10px rgba(0, 0, 0, 0.15);
+
+            transition:
+                transform 0.15s,
+                background 0.2s,
+                box-shadow 0.2s;
+        }
+
+
+        button:hover {
+
+            background: rgba(255, 255, 255, 0.16);
+
+            transform: translateY(-3px);
+
+            box-shadow:
+                0 8px 18px rgba(0, 0, 0, 0.25);
+        }
+
+
+        button:active {
+
+            transform: scale(0.94);
+
+        }
+
+
+        /* ==============================
+           OPERAÇÕES
+        ============================== */
+
+        .operacao {
+
+            background:
+                linear-gradient(
+                    135deg,
+                    #4f46e5,
+                    #7c3aed
+                );
+
+            box-shadow:
+                0 6px 18px rgba(79, 70, 229, 0.3);
+        }
+
+
+        .operacao:hover {
+
+            background:
+                linear-gradient(
+                    135deg,
+                    #6366f1,
+                    #8b5cf6
+                );
+
+        }
+
+
+        /* ==============================
+           RAIZ E POTÊNCIA
+        ============================== */
+
+        .especial {
+
+            background:
+                linear-gradient(
+                    135deg,
+                    #0891b2,
+                    #06b6d4
+                );
+
+            box-shadow:
+                0 6px 18px rgba(6, 182, 212, 0.25);
+        }
+
+
+        .especial:hover {
+
+            background:
+                linear-gradient(
+                    135deg,
+                    #06b6d4,
+                    #22d3ee
+                );
+
+        }
+
+
+        /* ==============================
+           LIMPAR
+        ============================== */
+
+        .limpar {
+
+            grid-column: span 3;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    #dc2626,
+                    #ef4444
+                );
+
+            font-size: 17px;
+
+            height: 52px;
+
+            margin-top: 3px;
+        }
+
+
+        .limpar:hover {
+
+            background:
+                linear-gradient(
+                    135deg,
+                    #ef4444,
+                    #f87171
+                );
+
+        }
+
+
+        /* ==============================
+           RESULTADO
+        ============================== */
+
+        .resultado {
+
+            margin-top: 20px;
+
+            min-height: 65px;
+
+            display: flex;
+
+            justify-content: center;
+
+            align-items: center;
+
+            padding: 15px;
+
+            border-radius: 15px;
+
+            background: rgba(0, 0, 0, 0.25);
+
+            border: 1px solid rgba(255, 255, 255, 0.08);
+
+            color: white;
+
+            font-size: 21px;
+
+            font-weight: bold;
+
+            text-align: center;
+
+            word-break: break-word;
+        }
+
+
+        /* ==============================
+           ERRO
+        ============================== */
+
+        .erro {
+
+            color: #f87171;
+
+            border-color: rgba(248, 113, 113, 0.25);
+
+            background: rgba(127, 29, 29, 0.25);
+        }
+
+
+        /* ==============================
+           RESPONSIVIDADE
+        ============================== */
+
+        @media (max-width: 450px) {
+
+            body {
+                padding: 15px;
+            }
+
+            .calculadora {
+
+                width: 100%;
+
+                max-width: 380px;
+
+                padding: 20px;
+
+            }
+
+            button {
+                height: 58px;
+            }
+
+        }
+
+    </style>
+</head>
+
+
+<body>
+
+
+    <div class="calculadora">
+
+        <div class="titulo">
+            Calculadora
+        </div>
+
+        <div class="subtitulo">
+            Operações matemáticas
+        </div>
+
+
+        <!-- =========================
+             CAMPOS
+        ========================== -->
+
+        <input
+            type="number"
+            id="numero1"
+            class="campo"
+            placeholder="Digite o primeiro número"
+        >
+
+
+        <input
+            type="number"
+            id="numero2"
+            class="campo"
+            placeholder="Digite o segundo número"
+        >
+
+
+        <!-- =========================
+             BOTÕES
+        ========================== -->
+
+        <div class="botoes">
+
+
+            <button
+                class="operacao"
+                onclick="somar()"
+            >
+                +
+            </button>
+
+
+            <button
+                class="operacao"
+                onclick="subtrair()"
+            >
+                −
+            </button>
+
+
+            <button
+                class="operacao"
+                onclick="multiplicar()"
+            >
+                ×
+            </button>
+
+
+            <button
+                class="operacao"
+                onclick="dividir()"
+            >
+                ÷
+            </button>
+
+
+            <button
+                class="especial"
+                onclick="potencia()"
+            >
+                xʸ
+            </button>
+
+
+            <button
+                class="especial"
+                onclick="raizQuadrada()"
+            >
+                √
+            </button>
+
+
+            <button
+                class="limpar"
+                onclick="limpar()"
+            >
+                LIMPAR
+            </button>
+
+        </div>
+
+
+        <!-- =========================
+             RESULTADO
+        ========================== -->
+
+        <div
+            id="resultado"
+            class="resultado"
+        >
+            Resultado: 0
+        </div>
+
+    </div>
+
+
+
+    <script>
+
+        /* =================================
+           OBTER OS NÚMEROS
+        ================================= */
+
+        function obterNumeros() {
+
+            const valor1 =
+                document.getElementById("numero1").value;
+
+            const valor2 =
+                document.getElementById("numero2").value;
+
+
+            if (valor1 === "" || valor2 === "") {
+
+                mostrarErro(
+                    "Preencha os dois campos!"
+                );
+
+                return null;
+            }
+
+
+            return {
+
+                numero1: Number(valor1),
+
+                numero2: Number(valor2)
+
+            };
+
+        }
+
+
+
+        /* =================================
+           MOSTRAR RESULTADO
+        ================================= */
+
+        function mostrarResultado(resultado) {
+
+            const elemento =
+                document.getElementById("resultado");
+
+
+            elemento.className =
+                "resultado";
+
+
+            // Evita resultados infinitos ou inválidos
+
+            if (!Number.isFinite(resultado)) {
+
+                mostrarErro(
+                    "Resultado inválido!"
+                );
+
+                return;
+            }
+
+
+            // Remove casas decimais desnecessárias
+
+            if (Number.isInteger(resultado)) {
+
+                elemento.innerText =
+                    "Resultado: " + resultado;
+
+            } else {
+
+                elemento.innerText =
+                    "Resultado: " +
+                    Number(resultado.toFixed(10));
+
+            }
+
+        }
+
+
+
+        /* =================================
+           MOSTRAR ERRO
+        ================================= */
+
+        function mostrarErro(mensagem) {
+
+            const elemento =
+                document.getElementById("resultado");
+
+
+            elemento.className =
+                "resultado erro";
+
+
+            elemento.innerText =
+                mensagem;
+        }
+
+
+
+        /* =================================
+           SOMA
+        ================================= */
+
+        function somar() {
+
+            const numeros =
+                obterNumeros();
+
+
+            if (numeros === null) {
+                return;
+            }
+
+
+            const resultado =
+                numeros.numero1 +
+                numeros.numero2;
+
+
+            mostrarResultado(resultado);
+        }
+
+
+
+        /* =================================
+           SUBTRAÇÃO
+        ================================= */
+
+        function subtrair() {
+
+            const numeros =
+                obterNumeros();
+
+
+            if (numeros === null) {
+                return;
+            }
+
+
+            const resultado =
+                numeros.numero1 -
+                numeros.numero2;
+
+
+            mostrarResultado(resultado);
+        }
+
+
+
+        /* =================================
+           MULTIPLICAÇÃO
+        ================================= */
+
+        function multiplicar() {
+
+            const numeros =
+                obterNumeros();
+
+
+            if (numeros === null) {
+                return;
+            }
+
+
+            const resultado =
+                numeros.numero1 *
+                numeros.numero2;
+
+
+            mostrarResultado(resultado);
+        }
+
+
+
+        /* =================================
+           DIVISÃO
+        ================================= */
+
+        function dividir() {
+
+            const numeros =
+                obterNumeros();
+
+
+            if (numeros === null) {
+                return;
+            }
+
+
+            /* Impede divisão por zero */
+
+            if (numeros.numero2 === 0) {
+
+                mostrarErro(
+                    "Não é possível dividir por zero!"
+                );
+
+                return;
+            }
+
+
+            const resultado =
+                numeros.numero1 /
+                numeros.numero2;
+
+
+            mostrarResultado(resultado);
+        }
+
+
+
+        /* =================================
+           POTÊNCIA
+        ================================= */
+
+        function potencia() {
+
+            const numeros =
+                obterNumeros();
+
+
+            if (numeros === null) {
+                return;
+            }
+
+
+            const resultado =
+                Math.pow(
+                    numeros.numero1,
+                    numeros.numero2
+                );
+
+
+            if (!Number.isFinite(resultado)) {
+
+                mostrarErro(
+                    "Essa potência gera um resultado inválido!"
+                );
+
+                return;
+            }
+
+
+            mostrarResultado(resultado);
+        }
+
+
+
+        /* =================================
+           RAIZ QUADRADA
+        ================================= */
+
+        function raizQuadrada() {
+
+            const valor =
+                document.getElementById("numero1").value;
+
+
+            if (valor === "") {
+
+                mostrarErro(
+                    "Digite um número no primeiro campo!"
+                );
+
+                return;
+            }
+
+
+            const numero =
+                Number(valor);
+
+
+            /* Impede raiz de número negativo */
+
+            if (numero < 0) {
+
+                mostrarErro(
+                    "Não existe raiz real de número negativo!"
+                );
+
+                return;
+            }
+
+
+            const resultado =
+                Math.sqrt(numero);
+
+
+            mostrarResultado(resultado);
+        }
+
+
+
+        /* =================================
+           LIMPAR
+        ================================= */
+
+        function limpar() {
+
+            document.getElementById("numero1").value = "";
+
+            document.getElementById("numero2").value = "";
+
+
+            const elemento =
+                document.getElementById("resultado");
+
+
+            elemento.className =
+                "resultado";
+
+
+            elemento.innerText =
+                "Resultado: 0";
+        }
+
+
+
+        /* =================================
+           TECLADO
+        ================================= */
+
+        document.addEventListener(
+            "keydown",
+            function(event) {
+
+                if (event.key === "Enter") {
+
+                    somar();
+
+                }
+
+                if (event.key === "Escape") {
+
+                    limpar();
+
+                }
+
+            }
+        );
+
+    </script>
+
+</body>
+
+</html>
+```
